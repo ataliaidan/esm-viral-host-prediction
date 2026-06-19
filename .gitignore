@@ -1,0 +1,40 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Weights & Biases local logs
+wandb/
+
+# Raw/local input data
+data/raw/*.csv
+data/raw/*.fasta
+data/raw/*.fa
+data/raw/*.faa
+
+# Generated reusable prepared data
+data/prepared/
+
+# Heavy generated datasets/models inside pipeline runs
+pipeline_runs/*/trained_models/
+
+# Optional temporary evaluation folders
+pipeline_runs/*/temp_eval/
+temp_eval/
+
+# Standalone/generated outputs, if scripts are run individually
+processed_dataset/
+tokenized_dataset/
+trained_models/
+training_outputs/
+embeddings/
+temp_eval/
+
+# Logs
+*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/ 

@@ -1,0 +1,19 @@
+# Template for influenza HA data processing pipeline.
+# Copy this file to your YAML file and fill in your specific details.
+
+# ---------------- Input Dataset Configuration ----------------
+# CSV with columns: id, sequence, year, host 
+input:
+  dataset_csv: "data/raw/input_sequences.csv" 
+
+# ----------------------- Label Mapping -----------------------
+# Label for the host (e.g., {"swine":0, "human": 1}). Type: int
+label_mapping:              
+  swine: 0
+  human: 1             
+
+# ---------------- Preprocessing Configuration ----------------
+# Min length filtering for HA sequences. Type: int
+preprocessing: 
+  min_length: 560
+        

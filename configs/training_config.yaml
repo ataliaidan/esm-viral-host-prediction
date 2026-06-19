@@ -1,0 +1,66 @@
+# Training Pipeline Configuration Template
+# This template defines the parameters for the evolutionary stepwise training
+# of ESM-2 models for influenza host classification.
+# Copy this file to your yaml file and update the values.
+
+
+# ---------------------------------------------------------
+# Model Architecture Configuration 
+# ---------------------------------------------------------
+model:
+  checkpoint: "facebook/esm2_t6_8M_UR50D"    # HuggingFace model hub path or local path
+
+# ---------------------------------------------------------
+# Evolutionary Training Hyperparameters 
+# ---------------------------------------------------------
+training:
+  # Option A: Global default
+  # INT >= 1. Number of epochs to train for each year
+  epochs: 20             
+  # Option B: Specific epochs per year (Overrides the global value)
+  # You fill this after you've done the research run
+  use_per_year_epochs: False 
+  epochs_per_year:     
+    2008: 2
+    2009: 5
+    2010: 3
+  batch_size: 32              # INT >= 1. Physical batch size per GPU
+  gradient_accumulation: 4    # INT >= 1. Accumulate gradients to simulate larger batch
+                              # (e.g., 4 means update every 4 batches).
+                              # Set to 1 to disable accumulation.
+  fp16: True                  # Boolean. Use Mixed Precision to save memory and speed up training
+  learning_rate: 0.000005      # FLOAT. Recommended: 1e-5 for stable fine-tuning
+  lr_scheduler_type: "cosine" # Use a cosine schedule for smoother convergence compared to linear
+  warmup_ratio: 0.05           # 5% warmup helps stabilize the model during the initial transition
+                              # between the historical buffer and new yearly data
+  weight_decay: 0.01          # Standard regularization to prevent overfitting
+  max_grad_norm: 0.5          # Prevents "exploding gradients"
+  
+  # Evaluation Logic
+  do_eval: True               # Boolean. If False, trains on 100% of the data (no validation).
+  validation_split: 0.2      # Float (0.0 to 1.0). Portion of data for validation if do_eval is True.
+
+  # Continual Learning (Experience Replay) Logic 
+  buffer_ratio: 0.2   # FLOAT (0.0 to 1.0). Ratio of historical data to include in each year's training 
+                      # (e.g., 0.2 means historical data will be 20% of current year's size).
+  
+  early_stopping_patience: 9  # Stop training if validation loss doesn't improve for X epochs
+
+
+# ---------------------------------------------------------
+# Data & Temporal Logic Configuration
+# --------------------------------------------------------- 
+data:
+  dataset_path: null # The path to the tokenize dataset from "tokenize_dataset_s2.py"
+                     # "/content/drive/MyDrive/Project/tokenized_dataset" 
+  
+  # Define the temporal range for chronological training
+  start_year: 2008
+  end_year: 2023
+
+
+# ---------------------------------------------------------
+# Project Metadata and WandB Integration 
+# ---------------------------------------------------------
+project_name: "Influenza-Host-Classification_n8"  # Name of the project in Weights & Biases
+experiment_name: "ESM2-8M_HA-Full_Buff-0.2_val-0.2_Weighted-0.01_early-9_norm-0.5_clip-10_5e-6_cosine"    # Unique name for this specific run
